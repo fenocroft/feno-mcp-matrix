@@ -60,3 +60,20 @@ Without `e2ee`, sends to encrypted rooms fail closed. With it, room messages are
 ## Verification
 
 `cargo test --locked` runs the SDK stdio duplex harness against a local Matrix mock and verifies that the default build refuses to send plaintext to encrypted rooms. `cargo test --locked --features e2ee` verifies encrypted delivery and restores crypto keys across a restart. `feno-mcp-matrix --tools-json` prints the four orchestrator-only tool schemas as an offline JSON array.
+
+## Container or native binary
+
+Build locally with rootless Podman (or replace `podman` with `docker`). The first command after the build checks the schema without any credentials.
+
+```sh
+podman build -t localhost/feno-mcp-matrix:local .
+podman run --rm --network=none localhost/feno-mcp-matrix:local --tools-json
+# Export the variables described above before launching the connector.
+podman run --rm -i --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --env MATRIX_HOMESERVER_URL --env MATRIX_USER_ID --env MATRIX_ACCESS_TOKEN \
+  localhost/feno-mcp-matrix:local
+```
+
+Use `-i` without a TTY: MCP JSON-RPC uses stdin and stdout. The image runs as UID 65532. Pass secrets by environment variable name at runtime, never as build arguments. The default image supports unencrypted rooms. For persistent E2EE, use the native `e2ee` build described above.
+
+For a release with a published image, `feno plugin install matrix --method container` and `feno plugin enable matrix --agent <agent-id> --method container` select the catalog's pinned GHCR image. Use `--method binary` for a native archive. Both modes expose the same tools and require the same host policy. See the [catalog guide](https://github.com/fenocroft/feno-plugins#native-and-container-delivery).
