@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.fenocroft/matrix",
+  "description": "Matrix ChatOps with threaded messages and reactions.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/fenocroft/feno-mcp-matrix",
+    "source": "github"
+  }
+}
